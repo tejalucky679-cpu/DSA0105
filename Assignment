@@ -1,0 +1,1015 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+// =====================================================
+// BASE CLASS - Person
+// =====================================================
+class Person {
+protected:
+    string name;
+    int age;
+
+public:
+    Person() {
+        name = "Unknown";
+        age = 0;
+    }
+
+    Person(string n, int a) {
+        name = n;
+        age = a;
+    }
+
+    Person(const Person& p) {
+        name = p.name;
+        age = p.age;
+    }
+
+    virtual ~Person() {}
+
+    virtual void display() const {
+        cout << "Name: " << name << endl;
+        cout << "Age : " << age << endl;
+    }
+};
+
+// =====================================================
+// PATIENT CLASS
+// =====================================================
+class Patient : public Person {
+private:
+    int patientId;
+    string condition;
+    int urgency;
+
+    static int totalPatients;
+
+public:
+    Patient() : Person() {
+        patientId = 0;
+        condition = "Unknown";
+        urgency = 1;
+    }
+
+    Patient(int id, string n, int a, string c, int u)
+        : Person(n, a) {
+        patientId = id;
+        condition = c;
+        urgency = u;
+        totalPatients++;
+    }
+
+    Patient(const Patient& p) : Person(p) {
+        patientId = p.patientId;
+        condition = p.condition;
+        urgency = p.urgency;
+    }
+
+    ~Patient() {}
+
+    int getId() const {
+        return patientId;
+    }
+
+    int getUrgency() const {
+        return urgency;
+    }
+
+    string getName() const {
+        return name;
+    }
+
+    void display() const override {
+        cout << "\nPatient ID : " << patientId;
+        cout << "\nName       : " << name;
+        cout << "\nAge        : " << age;
+        cout << "\nCondition  : " << condition;
+        cout << "\nUrgency    : " << urgency << "/5\n";
+    }
+
+    static int getTotalPatients() {
+        return totalPatients;
+    }
+};
+
+int Patient::totalPatients = 0;
+
+
+// =====================================================
+// ABSTRACT RESOURCE CLASS
+// =====================================================
+class MedicalResource {
+protected:
+    int resourceId;
+    string resourceName;
+    bool available;
+
+    static int totalResources;
+
+public:
+    MedicalResource() {
+        resourceId = 0;
+        resourceName = "Unknown";
+        available = true;
+    }
+
+    MedicalResource(int id, string name) {
+        resourceId = id;
+        resourceName = name;
+        available = true;
+        totalResources++;
+    }
+
+    MedicalResource(const MedicalResource& r) {
+        resourceId = r.resourceId;
+        resourceName = r.resourceName;
+        available = r.available;
+    }
+
+    virtual ~MedicalResource() {}
+
+    virtual void allocate() = 0;
+    virtual void release() = 0;
+    virtual void display() const = 0;
+
+    bool isAvailable() const {
+        return available;
+    }
+
+    int getId() const {
+        return resourceId;
+    }
+
+    string getName() const {
+        return resourceName;
+    }
+
+    static int getTotalResources() {
+        return totalResources;
+    }
+};
+
+int MedicalResource::totalResources = 0;
+
+
+// =====================================================
+// AMBULANCE CLASS
+// =====================================================
+class Ambulance : public MedicalResource {
+private:
+    string ambulanceType;
+
+public:
+    Ambulance()
+        : MedicalResource() {
+        ambulanceType = "Basic";
+    }
+
+    Ambulance(int id, string type)
+        : MedicalResource(id, "Ambulance") {
+        ambulanceType = type;
+    }
+
+    Ambulance(const Ambulance& a)
+        : MedicalResource(a) {
+        ambulanceType = a.ambulanceType;
+    }
+
+    ~Ambulance() {}
+
+    void allocate() override {
+        if (available) {
+            available = false;
+            cout << "Ambulance allocated successfully.\n";
+        } else {
+            cout << "Ambulance is already occupied.\n";
+        }
+    }
+
+    void release() override {
+        available = true;
+        cout << "Ambulance released.\n";
+    }
+
+    void display() const override {
+        cout << "\nResource ID : " << resourceId;
+        cout << "\nType        : Ambulance";
+        cout << "\nAmbulance   : " << ambulanceType;
+        cout << "\nStatus      : "
+             << (available ? "Available" : "Allocated") << endl;
+    }
+};
+
+
+// =====================================================
+// EMERGENCY BED CLASS
+// =====================================================
+class EmergencyBed : public MedicalResource {
+private:
+    string ward;
+
+public:
+    EmergencyBed()
+        : MedicalResource() {
+        ward = "General";
+    }
+
+    EmergencyBed(int id, string w)
+        : MedicalResource(id, "Emergency Bed") {
+        ward = w;
+    }
+
+    EmergencyBed(const EmergencyBed& b)
+        : MedicalResource(b) {
+        ward = b.ward;
+    }
+
+    ~EmergencyBed() {}
+
+    void allocate() override {
+        if (available) {
+            available = false;
+            cout << "Emergency bed allocated successfully.\n";
+        } else {
+            cout << "Emergency bed is occupied.\n";
+        }
+    }
+
+    void release() override {
+        available = true;
+        cout << "Emergency bed released.\n";
+    }
+
+    void display() const override {
+        cout << "\nResource ID : " << resourceId;
+        cout << "\nType        : Emergency Bed";
+        cout << "\nWard        : " << ward;
+        cout << "\nStatus      : "
+             << (available ? "Available" : "Allocated") << endl;
+    }
+};
+
+
+// =====================================================
+// MEDICAL EQUIPMENT CLASS
+// =====================================================
+class MedicalEquipment : public MedicalResource {
+private:
+    string equipmentType;
+
+public:
+    MedicalEquipment()
+        : MedicalResource() {
+        equipmentType = "General";
+    }
+
+    MedicalEquipment(int id, string type)
+        : MedicalResource(id, "Medical Equipment") {
+        equipmentType = type;
+    }
+
+    MedicalEquipment(const MedicalEquipment& e)
+        : MedicalResource(e) {
+        equipmentType = e.equipmentType;
+    }
+
+    ~MedicalEquipment() {}
+
+    void allocate() override {
+        if (available) {
+            available = false;
+            cout << "Medical equipment allocated successfully.\n";
+        } else {
+            cout << "Equipment is already in use.\n";
+        }
+    }
+
+    void release() override {
+        available = true;
+        cout << "Medical equipment released.\n";
+    }
+
+    void display() const override {
+        cout << "\nResource ID : " << resourceId;
+        cout << "\nType        : Medical Equipment";
+        cout << "\nEquipment   : " << equipmentType;
+        cout << "\nStatus      : "
+             << (available ? "Available" : "Allocated") << endl;
+    }
+};
+
+
+// =====================================================
+// RESPONSE TEAM
+// Demonstrates multiple inheritance + virtual base
+// =====================================================
+class HospitalUnit {
+protected:
+    string unitName;
+
+public:
+    HospitalUnit(string name = "Hospital") {
+        unitName = name;
+    }
+
+    virtual ~HospitalUnit() {}
+};
+
+class EmergencyDepartment : virtual public HospitalUnit {
+public:
+    EmergencyDepartment() : HospitalUnit("Emergency Department") {}
+};
+
+class TraumaDepartment : virtual public HospitalUnit {
+public:
+    TraumaDepartment() : HospitalUnit("Trauma Department") {}
+};
+
+class ResponseTeam :
+    public EmergencyDepartment,
+    public TraumaDepartment,
+    public MedicalResource {
+
+private:
+    int teamMembers;
+
+public:
+    ResponseTeam()
+        : HospitalUnit("Emergency Response"),
+          MedicalResource() {
+        teamMembers = 4;
+    }
+
+    ResponseTeam(int id, int members)
+        : HospitalUnit("Emergency Response"),
+          MedicalResource(id, "Response Team") {
+        teamMembers = members;
+    }
+
+    ~ResponseTeam() {}
+
+    void allocate() override {
+        if (available) {
+            available = false;
+            cout << "Response team allocated.\n";
+        } else {
+            cout << "Response team is busy.\n";
+        }
+    }
+
+    void release() override {
+        available = true;
+        cout << "Response team released.\n";
+    }
+
+    void display() const override {
+        cout << "\nResource ID : " << resourceId;
+        cout << "\nType        : Response Team";
+        cout << "\nMembers     : " << teamMembers;
+        cout << "\nStatus      : "
+             << (available ? "Available" : "Allocated") << endl;
+    }
+};
+
+
+// =====================================================
+// EMERGENCY CASE
+// =====================================================
+class EmergencyCase {
+private:
+    int caseId;
+    int patientId;
+    int priority;
+    string status;
+
+public:
+    EmergencyCase() {
+        caseId = 0;
+        patientId = 0;
+        priority = 1;
+        status = "Created";
+    }
+
+    EmergencyCase(int c, int p, int pr) {
+        caseId = c;
+        patientId = p;
+        priority = pr;
+        status = "Created";
+    }
+
+    EmergencyCase(const EmergencyCase& e) {
+        caseId = e.caseId;
+        patientId = e.patientId;
+        priority = e.priority;
+        status = e.status;
+    }
+
+    ~EmergencyCase() {
+        // Finalization of emergency case
+    }
+
+    int getCaseId() const {
+        return caseId;
+    }
+
+    int getPatientId() const {
+        return patientId;
+    }
+
+    int getPriority() const {
+        return priority;
+    }
+
+    void updateStatus(string s) {
+        status = s;
+    }
+
+    // Operator overloading 1
+    bool operator>(const EmergencyCase& e) const {
+        return priority > e.priority;
+    }
+
+    // Operator overloading 2
+    friend ostream& operator<<(ostream& out,
+                               const EmergencyCase& e) {
+        out << "Case ID: " << e.caseId
+            << " | Patient ID: " << e.patientId
+            << " | Priority: " << e.priority
+            << " | Status: " << e.status;
+        return out;
+    }
+};
+
+
+// =====================================================
+// SYSTEM CLASS
+// =====================================================
+class MedicalCoordinationSystem {
+private:
+    Patient patients[50];
+    EmergencyCase cases[50];
+
+    MedicalResource* resources[50];
+
+    int patientCount;
+    int caseCount;
+    int resourceCount;
+
+public:
+    MedicalCoordinationSystem() {
+        patientCount = 0;
+        caseCount = 0;
+        resourceCount = 0;
+
+        for (int i = 0; i < 50; i++) {
+            resources[i] = nullptr;
+        }
+    }
+
+    ~MedicalCoordinationSystem() {
+        for (int i = 0; i < resourceCount; i++) {
+            delete resources[i];
+        }
+    }
+
+    // -------------------------------------------------
+    // Register Patient
+    // -------------------------------------------------
+    void registerPatient() {
+
+        if (patientCount >= 50) {
+            cout << "Patient storage full.\n";
+            return;
+        }
+
+        int id, age, urgency;
+        string name, condition;
+
+        cout << "\nEnter Patient ID: ";
+        cin >> id;
+
+        cout << "Enter Name: ";
+        cin.ignore();
+        getline(cin, name);
+
+        cout << "Enter Age: ";
+        cin >> age;
+
+        cout << "Enter Medical Condition: ";
+        cin.ignore();
+        getline(cin, condition);
+
+        cout << "Enter Urgency (1-5): ";
+        cin >> urgency;
+
+        patients[patientCount++] =
+            Patient(id, name, age, condition, urgency);
+
+        cout << "\nPatient registered successfully.\n";
+    }
+
+    // -------------------------------------------------
+    // Register Ambulance
+    // -------------------------------------------------
+    void registerAmbulance() {
+
+        if (resourceCount >= 50) {
+            cout << "Resource storage full.\n";
+            return;
+        }
+
+        int id;
+        string type;
+
+        cout << "\nEnter Ambulance ID: ";
+        cin >> id;
+
+        cout << "Enter Ambulance Type: ";
+        cin.ignore();
+        getline(cin, type);
+
+        resources[resourceCount++] =
+            new Ambulance(id, type);
+
+        cout << "Ambulance registered successfully.\n";
+    }
+
+    // -------------------------------------------------
+    // Register Bed
+    // -------------------------------------------------
+    void registerBed() {
+
+        if (resourceCount >= 50) {
+            cout << "Resource storage full.\n";
+            return;
+        }
+
+        int id;
+        string ward;
+
+        cout << "\nEnter Bed ID: ";
+        cin >> id;
+
+        cout << "Enter Ward: ";
+        cin.ignore();
+        getline(cin, ward);
+
+        resources[resourceCount++] =
+            new EmergencyBed(id, ward);
+
+        cout << "Emergency bed registered successfully.\n";
+    }
+
+    // -------------------------------------------------
+    // Register Equipment
+    // -------------------------------------------------
+    void registerEquipment() {
+
+        if (resourceCount >= 50) {
+            cout << "Resource storage full.\n";
+            return;
+        }
+
+        int id;
+        string type;
+
+        cout << "\nEnter Equipment ID: ";
+        cin >> id;
+
+        cout << "Enter Equipment Type: ";
+        cin.ignore();
+        getline(cin, type);
+
+        resources[resourceCount++] =
+            new MedicalEquipment(id, type);
+
+        cout << "Medical equipment registered successfully.\n";
+    }
+
+    // -------------------------------------------------
+    // Register Response Team
+    // -------------------------------------------------
+    void registerResponseTeam() {
+
+        if (resourceCount >= 50) {
+            cout << "Resource storage full.\n";
+            return;
+        }
+
+        int id, members;
+
+        cout << "\nEnter Response Team ID: ";
+        cin >> id;
+
+        cout << "Enter Number of Team Members: ";
+        cin >> members;
+
+        resources[resourceCount++] =
+            new ResponseTeam(id, members);
+
+        cout << "Response team registered successfully.\n";
+    }
+
+    // -------------------------------------------------
+    // Create Emergency Case
+    // -------------------------------------------------
+    void createCase() {
+
+        if (caseCount >= 50) {
+            cout << "Case storage full.\n";
+            return;
+        }
+
+        int caseId, patientId, priority;
+
+        cout << "\nEnter Case ID: ";
+        cin >> caseId;
+
+        cout << "Enter Patient ID: ";
+        cin >> patientId;
+
+        cout << "Enter Priority (1-5): ";
+        cin >> priority;
+
+        cases[caseCount++] =
+            EmergencyCase(caseId, patientId, priority);
+
+        cout << "Emergency case created successfully.\n";
+    }
+
+    // -------------------------------------------------
+    // Allocate Resource
+    // -------------------------------------------------
+    void allocateResource() {
+
+        if (resourceCount == 0) {
+            cout << "No resources registered.\n";
+            return;
+        }
+
+        int id;
+
+        cout << "\nEnter Resource ID: ";
+        cin >> id;
+
+        for (int i = 0; i < resourceCount; i++) {
+
+            if (resources[i]->getId() == id) {
+
+                if (resources[i]->isAvailable()) {
+                    resources[i]->allocate();
+                } else {
+                    cout << "Resource is not available.\n";
+                }
+
+                return;
+            }
+        }
+
+        cout << "Resource not found.\n";
+    }
+
+    // -------------------------------------------------
+    // Release Resource
+    // -------------------------------------------------
+    void updateResource() {
+
+        int id;
+
+        cout << "\nEnter Resource ID: ";
+        cin >> id;
+
+        for (int i = 0; i < resourceCount; i++) {
+
+            if (resources[i]->getId() == id) {
+
+                if (!resources[i]->isAvailable()) {
+                    resources[i]->release();
+                } else {
+                    cout << "Resource is already available.\n";
+                }
+
+                return;
+            }
+        }
+
+        cout << "Resource not found.\n";
+    }
+
+    // -------------------------------------------------
+    // Compare Case Priorities
+    // -------------------------------------------------
+    void compareCases() {
+
+        if (caseCount < 2) {
+            cout << "At least two cases are required.\n";
+            return;
+        }
+
+        int id1, id2;
+
+        cout << "\nEnter First Case ID: ";
+        cin >> id1;
+
+        cout << "Enter Second Case ID: ";
+        cin >> id2;
+
+        EmergencyCase* c1 = nullptr;
+        EmergencyCase* c2 = nullptr;
+
+        for (int i = 0; i < caseCount; i++) {
+
+            if (cases[i].getCaseId() == id1)
+                c1 = &cases[i];
+
+            if (cases[i].getCaseId() == id2)
+                c2 = &cases[i];
+        }
+
+        if (c1 == nullptr || c2 == nullptr) {
+            cout << "Case not found.\n";
+            return;
+        }
+
+        if (*c1 > *c2) {
+            cout << "\nCase " << id1
+                 << " has higher priority.\n";
+        }
+        else if (*c2 > *c1) {
+            cout << "\nCase " << id2
+                 << " has higher priority.\n";
+        }
+        else {
+            cout << "\nBoth cases have equal priority.\n";
+        }
+    }
+
+    // -------------------------------------------------
+    // Utilization Score
+    // -------------------------------------------------
+    void utilizationScore() {
+
+        if (resourceCount == 0) {
+            cout << "No resources registered.\n";
+            return;
+        }
+
+        int allocated = 0;
+
+        for (int i = 0; i < resourceCount; i++) {
+            if (!resources[i]->isAvailable())
+                allocated++;
+        }
+
+        double score =
+            ((double)allocated / resourceCount) * 100;
+
+        cout << fixed << setprecision(2);
+
+        cout << "\n====================================";
+        cout << "\nRESOURCE UTILIZATION SCORE";
+        cout << "\n====================================";
+        cout << "\nTotal Resources : " << resourceCount;
+        cout << "\nAllocated       : " << allocated;
+        cout << "\nAvailable       : "
+             << resourceCount - allocated;
+        cout << "\nUtilization     : " << score << "%";
+        cout << "\n====================================\n";
+    }
+
+    // -------------------------------------------------
+    // Display Patients
+    // -------------------------------------------------
+    void displayPatients() {
+
+        if (patientCount == 0) {
+            cout << "\nNo patients registered.\n";
+            return;
+        }
+
+        cout << "\n========== PATIENT LIST ==========\n";
+
+        for (int i = 0; i < patientCount; i++) {
+            patients[i].display();
+            cout << "----------------------------------\n";
+        }
+
+        cout << "Total Patients: "
+             << Patient::getTotalPatients() << endl;
+    }
+
+    // -------------------------------------------------
+    // Display Resources
+    // -------------------------------------------------
+    void displayResources() {
+
+        if (resourceCount == 0) {
+            cout << "\nNo resources registered.\n";
+            return;
+        }
+
+        cout << "\n========== RESOURCE LIST ==========\n";
+
+        for (int i = 0; i < resourceCount; i++) {
+            resources[i]->display();
+            cout << "----------------------------------\n";
+        }
+
+        cout << "Total Resources: "
+             << MedicalResource::getTotalResources()
+             << endl;
+    }
+
+    // -------------------------------------------------
+    // Display Cases
+    // -------------------------------------------------
+    void displayCases() {
+
+        if (caseCount == 0) {
+            cout << "\nNo emergency cases.\n";
+            return;
+        }
+
+        cout << "\n========== EMERGENCY CASES ==========\n";
+
+        for (int i = 0; i < caseCount; i++) {
+            cout << cases[i] << endl;
+        }
+    }
+
+    // -------------------------------------------------
+    // Coordination Report
+    // -------------------------------------------------
+    void generateReport() {
+
+        cout << "\n";
+        cout << "============================================\n";
+        cout << " SMART EMERGENCY COORDINATION REPORT\n";
+        cout << "============================================\n";
+
+        cout << "Registered Patients : "
+             << patientCount << endl;
+
+        cout << "Emergency Cases     : "
+             << caseCount << endl;
+
+        cout << "Registered Resources: "
+             << resourceCount << endl;
+
+        int available = 0;
+        int allocated = 0;
+
+        for (int i = 0; i < resourceCount; i++) {
+
+            if (resources[i]->isAvailable())
+                available++;
+            else
+                allocated++;
+        }
+
+        cout << "Available Resources : "
+             << available << endl;
+
+        cout << "Allocated Resources : "
+             << allocated << endl;
+
+        if (resourceCount > 0) {
+
+            double utilization =
+                ((double)allocated / resourceCount) * 100;
+
+            cout << fixed << setprecision(2);
+
+            cout << "Utilization Score   : "
+                 << utilization << "%" << endl;
+        }
+
+        cout << "============================================\n";
+        cout << "Report generated successfully.\n";
+        cout << "============================================\n";
+    }
+
+    // -------------------------------------------------
+    // Main Menu
+    // -------------------------------------------------
+    void menu() {
+
+        int choice;
+
+        do {
+
+            cout << "\n\n";
+            cout << "=============================================\n";
+            cout << " SMART EMERGENCY MEDICAL RESOURCE SYSTEM\n";
+            cout << "=============================================\n";
+            cout << "1.  Register Patient\n";
+            cout << "2.  Register Ambulance\n";
+            cout << "3.  Register Emergency Bed\n";
+            cout << "4.  Register Medical Equipment\n";
+            cout << "5.  Register Response Team\n";
+            cout << "6.  Create Emergency Case\n";
+            cout << "7.  Allocate Resource\n";
+            cout << "8.  Update/Release Resource\n";
+            cout << "9.  Compare Case Priorities\n";
+            cout << "10. Calculate Utilization Score\n";
+            cout << "11. Display Patients\n";
+            cout << "12. Display Resources\n";
+            cout << "13. Display Emergency Cases\n";
+            cout << "14. Generate Coordination Report\n";
+            cout << "0.  Exit\n";
+            cout << "=============================================\n";
+
+            cout << "Enter your choice: ";
+            cin >> choice;
+
+            switch (choice) {
+
+            case 1:
+                registerPatient();
+                break;
+
+            case 2:
+                registerAmbulance();
+                break;
+
+            case 3:
+                registerBed();
+                break;
+
+            case 4:
+                registerEquipment();
+                break;
+
+            case 5:
+                registerResponseTeam();
+                break;
+
+            case 6:
+                createCase();
+                break;
+
+            case 7:
+                allocateResource();
+                break;
+
+            case 8:
+                updateResource();
+                break;
+
+            case 9:
+                compareCases();
+                break;
+
+            case 10:
+                utilizationScore();
+                break;
+
+            case 11:
+                displayPatients();
+                break;
+
+            case 12:
+                displayResources();
+                break;
+
+            case 13:
+                displayCases();
+                break;
+
+            case 14:
+                generateReport();
+                break;
+
+            case 0:
+                cout << "\nExiting system...\n";
+                cout << "Thank you!\n";
+                break;
+
+            default:
+                cout << "\nInvalid choice. Try again.\n";
+            }
+
+        } while (choice != 0);
+    }
+};
+
+
+// =====================================================
+// MAIN FUNCTION
+// =====================================================
+int main() {
+
+    MedicalCoordinationSystem system;
+
+    cout << "\n";
+    cout << "*********************************************\n";
+    cout << " SMART EMERGENCY MEDICAL RESOURCE SYSTEM\n";
+    cout << " C++ OBJECT ORIENTED PROGRAMMING PROJECT\n";
+    cout << "*********************************************\n";
+
+    system.menu();
+
+    return 0;
+}
